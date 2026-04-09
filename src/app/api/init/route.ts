@@ -2,7 +2,15 @@ import { NextResponse } from "next/server";
 import db, { initializeDatabase } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 
+export async function GET() {
+  return handleInit();
+}
+
 export async function POST() {
+  return handleInit();
+}
+
+async function handleInit() {
   try {
     await initializeDatabase();
 

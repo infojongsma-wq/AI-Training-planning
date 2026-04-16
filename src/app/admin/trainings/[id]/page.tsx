@@ -89,14 +89,15 @@ export default function AdminTrainingDetail() {
     if (training.registrations && training.registrations.length > 0) {
       autoTable(doc, {
         startY,
-        head: [["#", "Naam", "Afdeling", "Aangemeld op"]],
+        head: [["#", "Naam", "Afdeling", "E-mail", "Aangemeld op"]],
         body: training.registrations.map((reg, index) => [
           index + 1,
           reg.name,
           reg.department,
+          reg.email || "—",
           new Date(reg.created_at).toLocaleDateString("nl-NL"),
         ]),
-        styles: { fontSize: 10 },
+        styles: { fontSize: 9 },
         headStyles: { fillColor: [37, 99, 235] },
       });
     } else {
@@ -265,39 +266,67 @@ export default function AdminTrainingDetail() {
           </div>
 
           {training.registrations && training.registrations.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="pb-3 text-sm font-medium text-gray-500">#</th>
-                    <th className="pb-3 text-sm font-medium text-gray-500">Naam</th>
-                    <th className="pb-3 text-sm font-medium text-gray-500">Afdeling</th>
-                    <th className="pb-3 text-sm font-medium text-gray-500">Aangemeld op</th>
-                    <th className="pb-3 text-sm font-medium text-gray-500"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {training.registrations.map((reg, index) => (
-                    <tr key={reg.id}>
-                      <td className="py-3 text-sm text-gray-500">{index + 1}</td>
-                      <td className="py-3 text-sm font-medium text-gray-700">{reg.name}</td>
-                      <td className="py-3 text-sm text-gray-500">{reg.department}</td>
-                      <td className="py-3 text-sm text-gray-500">
-                        {new Date(reg.created_at).toLocaleDateString("nl-NL")}
-                      </td>
-                      <td className="py-3 text-right">
-                        <button
-                          onClick={() => handleRemoveRegistration(reg.id)}
-                          className="text-sm text-red-500 hover:text-red-700"
-                        >
-                          Verwijderen
-                        </button>
-                      </td>
+            <>
+              {training.registrations.some((r) => r.email) && (
+                <div className="mb-4 flex flex-wrap gap-2">
+                  <a
+                    href={`mailto:?bcc=${training.registrations
+                      .filter((r) => r.email)
+                      .map((r) => r.email)
+                      .join(",")}&subject=${encodeURIComponent(training.title)}`}
+                    className="inline-flex items-center gap-1.5 bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    Email iedereen ({training.registrations.filter((r) => r.email).length})
+                  </a>
+                </div>
+              )}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="pb-3 text-sm font-medium text-gray-500">#</th>
+                      <th className="pb-3 text-sm font-medium text-gray-500">Naam</th>
+                      <th className="pb-3 text-sm font-medium text-gray-500">Afdeling</th>
+                      <th className="pb-3 text-sm font-medium text-gray-500">E-mail</th>
+                      <th className="pb-3 text-sm font-medium text-gray-500">Aangemeld op</th>
+                      <th className="pb-3 text-sm font-medium text-gray-500"></th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {training.registrations.map((reg, index) => (
+                      <tr key={reg.id}>
+                        <td className="py-3 text-sm text-gray-500">{index + 1}</td>
+                        <td className="py-3 text-sm font-medium text-gray-700">{reg.name}</td>
+                        <td className="py-3 text-sm text-gray-500">{reg.department}</td>
+                        <td className="py-3 text-sm text-gray-500">
+                          {reg.email ? (
+                            <a href={`mailto:${reg.email}`} className="text-blue-600 hover:text-blue-800">
+                              {reg.email}
+                            </a>
+                          ) : (
+                            <span className="text-gray-400">—</span>
+                          )}
+                        </td>
+                        <td className="py-3 text-sm text-gray-500">
+                          {new Date(reg.created_at).toLocaleDateString("nl-NL")}
+                        </td>
+                        <td className="py-3 text-right">
+                          <button
+                            onClick={() => handleRemoveRegistration(reg.id)}
+                            className="text-sm text-red-500 hover:text-red-700"
+                          >
+                            Verwijderen
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <p className="text-gray-500 text-sm py-4">Nog geen aanmeldingen voor deze training.</p>
           )}

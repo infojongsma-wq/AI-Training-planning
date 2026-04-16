@@ -1,14 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Calendar from "@/components/Calendar";
 import TrainingList from "@/components/TrainingList";
 import { Training } from "@/lib/types";
+
+type Tab = "upcoming" | "past";
 
 export default function Home() {
   const [trainings, setTrainings] = useState<Training[]>([]);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<Tab>("upcoming");
 
   useEffect(() => {
     fetch("/api/trainings")
@@ -20,8 +23,32 @@ export default function Home() {
       .catch(() => setLoading(false));
   }, []);
 
+  const today = new Date().toISOString().split("T")[0];
+
+  const upcomingTrainings = useMemo(
+    () => trainings.filter((t) => t.date >= today),
+    [trainings, today]
+  );
+  const pastTrainings = useMemo(
+    () => trainings.filter((t) => t.date < today).reverse(),
+    [trainings, today]
+  );
+
+  const visibleTrainings = tab === "upcoming" ? upcomingTrainings : pastTrainings;
+
   const handleDateClick = (date: string) => {
     setSelectedDate(selectedDate === date ? null : date);
+    // If clicking a past date, switch to past tab
+    if (date < today && tab === "upcoming") {
+      setTab("past");
+    } else if (date >= today && tab === "past") {
+      setTab("upcoming");
+    }
+  };
+
+  const handleTabChange = (newTab: Tab) => {
+    setTab(newTab);
+    setSelectedDate(null);
   };
 
   return (
@@ -47,11 +74,36 @@ export default function Home() {
             />
           </div>
           <div className="lg:col-span-2">
+            <div className="flex items-center gap-2 mb-4 border-b border-gray-200">
+              <button
+                onClick={() => handleTabChange("upcoming")}
+                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
+                  tab === "upcoming"
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                Komende ({upcomingTrainings.length})
+              </button>
+              <button
+                onClick={() => handleTabChange("past")}
+                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
+                  tab === "past"
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                Afgelopen ({pastTrainings.length})
+              </button>
+            </div>
+
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold text-gray-800">
                 {selectedDate
                   ? `Trainingen op ${new Date(selectedDate + "T00:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}`
-                  : "Alle komende trainingen"}
+                  : tab === "upcoming"
+                    ? "Alle komende trainingen"
+                    : "Afgelopen trainingen"}
               </h2>
               {selectedDate && (
                 <button
@@ -62,7 +114,11 @@ export default function Home() {
                 </button>
               )}
             </div>
-            <TrainingList trainings={trainings} selectedDate={selectedDate} />
+            <TrainingList
+              trainings={visibleTrainings}
+              selectedDate={selectedDate}
+              isPast={tab === "past"}
+            />
           </div>
         </div>
       )}

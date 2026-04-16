@@ -6,6 +6,7 @@ import { Training } from "@/lib/types";
 interface TrainingListProps {
   trainings: Training[];
   selectedDate?: string | null;
+  isPast?: boolean;
 }
 
 function formatDate(dateStr: string): string {
@@ -18,7 +19,7 @@ function formatDate(dateStr: string): string {
   });
 }
 
-export default function TrainingList({ trainings, selectedDate }: TrainingListProps) {
+export default function TrainingList({ trainings, selectedDate, isPast }: TrainingListProps) {
   const filtered = selectedDate
     ? trainings.filter((t) => t.date === selectedDate)
     : trainings;
@@ -28,7 +29,9 @@ export default function TrainingList({ trainings, selectedDate }: TrainingListPr
       <div className="text-center py-12 text-gray-500">
         {selectedDate
           ? "Geen trainingen op deze datum."
-          : "Er zijn nog geen trainingen gepland."}
+          : isPast
+            ? "Er zijn nog geen afgelopen trainingen."
+            : "Er zijn nog geen trainingen gepland."}
       </div>
     );
   }
@@ -43,7 +46,9 @@ export default function TrainingList({ trainings, selectedDate }: TrainingListPr
           <Link
             key={training.id}
             href={`/training/${training.id}`}
-            className="block bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 hover:shadow-md hover:border-gray-300 transition-all"
+            className={`block bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 hover:shadow-md hover:border-gray-300 transition-all ${
+              isPast ? "opacity-70" : ""
+            }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex-1">
@@ -57,19 +62,26 @@ export default function TrainingList({ trainings, selectedDate }: TrainingListPr
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
-                    ${isFull
-                      ? "bg-red-100 text-red-700"
-                      : spotsLeft <= 3
-                        ? "bg-orange-100 text-orange-700"
-                        : "bg-green-100 text-green-700"
-                    }`}
-                >
-                  {isFull
-                    ? "Vol"
-                    : `${spotsLeft} ${spotsLeft === 1 ? "plek" : "plekken"} beschikbaar`}
-                </span>
+                {isPast ? (
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-600">
+                    {training.registration_count}{" "}
+                    {training.registration_count === 1 ? "deelnemer" : "deelnemers"}
+                  </span>
+                ) : (
+                  <span
+                    className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                      ${isFull
+                        ? "bg-red-100 text-red-700"
+                        : spotsLeft <= 3
+                          ? "bg-orange-100 text-orange-700"
+                          : "bg-green-100 text-green-700"
+                      }`}
+                  >
+                    {isFull
+                      ? "Vol"
+                      : `${spotsLeft} ${spotsLeft === 1 ? "plek" : "plekken"} beschikbaar`}
+                  </span>
+                )}
                 <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>

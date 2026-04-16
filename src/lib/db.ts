@@ -52,8 +52,16 @@ export async function initializeDatabase() {
       training_id INTEGER NOT NULL,
       name TEXT NOT NULL,
       department TEXT NOT NULL,
+      email TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (training_id) REFERENCES trainings(id) ON DELETE CASCADE
     );
   `);
+
+  // Migration: add email column if it doesn't exist (for existing databases)
+  try {
+    await client.execute("ALTER TABLE registrations ADD COLUMN email TEXT");
+  } catch {
+    // Column already exists - ignore
+  }
 }

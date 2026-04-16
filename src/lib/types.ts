@@ -16,6 +16,7 @@ export interface Registration {
   training_id: number;
   name: string;
   department: string;
+  email: string | null;
   created_at: string;
 }
 

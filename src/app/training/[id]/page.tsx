@@ -21,6 +21,7 @@ export default function TrainingDetail() {
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [department, setDepartment] = useState("");
+  const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -47,15 +48,21 @@ export default function TrainingDetail() {
       const res = await fetch("/api/registrations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ training_id: Number(id), name, department }),
+        body: JSON.stringify({ training_id: Number(id), name, department, email: email || undefined }),
       });
 
       const data = await res.json();
 
       if (res.ok) {
-        setMessage({ type: "success", text: "Je bent succesvol aangemeld!" });
+        const successText = email
+          ? data.emailStatus === "sent"
+            ? "Je bent succesvol aangemeld! Een bevestigingsmail is verstuurd."
+            : "Je bent succesvol aangemeld! (Bevestigingsmail kon niet worden verstuurd.)"
+          : "Je bent succesvol aangemeld!";
+        setMessage({ type: "success", text: successText });
         setName("");
         setDepartment("");
+        setEmail("");
         fetchTraining();
       } else {
         setMessage({ type: "error", text: data.error || "Er is iets misgegaan" });
@@ -223,6 +230,19 @@ export default function TrainingDetail() {
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                   placeholder="Jouw afdeling"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                  E-mailadres <span className="text-gray-400 font-normal">(optioneel, voor bevestiging)</span>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                  placeholder="naam@bedrijf.nl"
                 />
               </div>
               <button

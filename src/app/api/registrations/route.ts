@@ -40,6 +40,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Check for duplicate registration (case-insensitive on name + department)
+    const duplicate = await db.execute({
+      sql: `SELECT id FROM registrations
+            WHERE training_id = ?
+            AND LOWER(TRIM(name)) = LOWER(TRIM(?))
+            AND LOWER(TRIM(department)) = LOWER(TRIM(?))`,
+      args: [training_id, name, department],
+    });
+
+    if (duplicate.rows.length > 0) {
+      return NextResponse.json(
+        { error: "Je bent al aangemeld voor deze training" },
+        { status: 400 }
+      );
+    }
+
     const result = await db.execute({
       sql: "INSERT INTO registrations (training_id, name, department) VALUES (?, ?, ?)",
       args: [training_id, name, department],

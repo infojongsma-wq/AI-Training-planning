@@ -162,6 +162,12 @@ export default function AdminDashboard() {
                     >
                       Details
                     </Link>
+                    <Link
+                      href={`/admin/trainings/${training.id}/edit`}
+                      className="text-sm text-amber-600 hover:text-amber-800 font-medium"
+                    >
+                      Bewerken
+                    </Link>
                     <button
                       onClick={() => handleDelete(training.id, training.title)}
                       className="text-sm text-red-500 hover:text-red-700 font-medium"

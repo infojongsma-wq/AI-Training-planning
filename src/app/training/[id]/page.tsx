@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { TrainingWithRegistrations } from "@/lib/types";
+import { DEPARTMENTS } from "@/lib/constants";
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr + "T00:00:00");
@@ -54,12 +55,7 @@ export default function TrainingDetail() {
       const data = await res.json();
 
       if (res.ok) {
-        const successText = email
-          ? data.emailStatus === "sent"
-            ? "Je bent succesvol aangemeld! Een bevestigingsmail is verstuurd."
-            : "Je bent succesvol aangemeld! (Bevestigingsmail kon niet worden verstuurd.)"
-          : "Je bent succesvol aangemeld!";
-        setMessage({ type: "success", text: successText });
+        setMessage({ type: "success", text: "Je bent succesvol aangemeld!" });
         setName("");
         setDepartment("");
         setEmail("");
@@ -222,15 +218,20 @@ export default function TrainingDetail() {
                 <label htmlFor="department" className="block text-sm font-medium text-gray-700 mb-1">
                   Afdeling
                 </label>
-                <input
-                  type="text"
+                <select
                   id="department"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
-                  placeholder="Jouw afdeling"
-                />
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors bg-white"
+                >
+                  <option value="">-- Kies je afdeling --</option>
+                  {DEPARTMENTS.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
